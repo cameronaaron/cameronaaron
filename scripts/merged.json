@@ -1,0 +1,365 @@
+{
+ "asOf": "2026-12-24",
+ "pullRequests": [
+  {
+   "project": "Outline",
+   "repository": "OutlineFoundation/outline-server",
+   "number": 143,
+   "merged": "2018-07-16",
+   "additions": 8,
+   "deletions": 1,
+   "public": true,
+   "title": "DigitalOcean Agent for Monitoring"
+  },
+  {
+   "project": "BlueBubbles",
+   "repository": "BlueBubblesApp/bluebubbles-server",
+   "number": 696,
+   "merged": "2024-11-07",
+   "additions": 24,
+   "deletions": 30,
+   "public": true,
+   "title": "fix notification issue in server"
+  },
+  {
+   "project": "BlueBubbles",
+   "repository": "BlueBubblesApp/bluebubbles-app",
+   "number": 2842,
+   "merged": "2024-11-09",
+   "additions": 39,
+   "deletions": 9,
+   "public": true,
+   "title": "Remeber reply state"
+  },
+  {
+   "project": "Mullvad VPN",
+   "repository": "mullvad/mullvadvpn-app",
+   "number": 8338,
+   "merged": "2025-06-18",
+   "additions": 2,
+   "deletions": 0,
+   "public": true,
+   "title": "Enable opt-in to MTE async mode"
+  },
+  {
+   "project": "Son of HunkyPunk",
+   "repository": "retrobits/son_of_hunkypunk",
+   "number": 50,
+   "merged": "2025-06-30",
+   "additions": 315,
+   "deletions": 151,
+   "public": true,
+   "title": "Updated so that it will build and run on modern android"
+  },
+  {
+   "project": "Son of HunkyPunk",
+   "repository": "retrobits/son_of_hunkypunk",
+   "number": 53,
+   "merged": "2025-07-08",
+   "additions": 743,
+   "deletions": 239,
+   "public": true,
+   "title": "Fixed adding games and modernized so we can move to api 36"
+  },
+  {
+   "project": "Son of HunkyPunk",
+   "repository": "retrobits/son_of_hunkypunk",
+   "number": 54,
+   "merged": "2025-07-09",
+   "additions": 19,
+   "deletions": 16,
+   "public": true,
+   "title": "Fix for save and restore"
+  },
+  {
+   "project": "Son of HunkyPunk",
+   "repository": "retrobits/son_of_hunkypunk",
+   "number": 55,
+   "merged": "2025-07-13",
+   "additions": 113,
+   "deletions": 43,
+   "public": true,
+   "title": "fix for scope storage"
+  },
+  {
+   "project": "BlueBubbles",
+   "repository": "BlueBubblesApp/bluebubbles-app",
+   "number": 2928,
+   "merged": "2025-12-06",
+   "additions": 1,
+   "deletions": 0,
+   "public": true,
+   "title": "opt-in to MTE async mode"
+  },
+  {
+   "project": "Corten-Matrix",
+   "repository": "lrhodin/corten-matrix",
+   "number": 39,
+   "merged": "2026-04-15",
+   "additions": 3806,
+   "deletions": 89,
+   "public": false,
+   "title": "Add FaceTime command flow and auto-approval improvements + More rustpush wiring"
+  },
+  {
+   "project": "OpenPigeon",
+   "repository": "OpenBubbles/OpenPigeon",
+   "number": 50,
+   "merged": "2026-09-07",
+   "additions": 462,
+   "deletions": 0,
+   "public": true,
+   "title": "Ship Swappy's Java classes to stop in-memory DEX loading"
+  },
+  {
+   "project": "GrapheneOS",
+   "repository": "GrapheneOS/platform_frameworks_opt_telephony",
+   "number": 19,
+   "merged": "2026-10-31",
+   "additions": 65,
+   "deletions": 2,
+   "public": true,
+   "title": "publish satellite disabled when satellite service is unsupported"
+  },
+  {
+   "project": "GrapheneOS",
+   "repository": "GrapheneOS/adevtool",
+   "number": 378,
+   "merged": "2026-10-31",
+   "additions": 211,
+   "deletions": 31,
+   "public": true,
+   "title": "restore android.hardware.telephony.satellite feature declaration"
+  },
+  {
+   "project": "GrapheneOS",
+   "repository": "GrapheneOS/Messaging",
+   "number": 487,
+   "merged": "2026-11-09",
+   "additions": 1017,
+   "deletions": 3,
+   "public": true,
+   "title": "Show a notice above the message field while the conversation's SIM is connected to a satellite network"
+  },
+  {
+   "project": "GrapheneOS",
+   "repository": "GrapheneOS/platform_packages_apps_ThemePicker",
+   "number": 28,
+   "merged": "2026-12-11",
+   "additions": 4,
+   "deletions": 4,
+   "public": true,
+   "title": "adjust more settings string for other English locales"
+  },
+  {
+   "project": "GrapheneOS",
+   "repository": "GrapheneOS/platform_packages_apps_Dialer",
+   "number": 75,
+   "merged": "2026-12-13",
+   "additions": 67,
+   "deletions": 3,
+   "public": true,
+   "title": "fix call log crash when grouping a null number with a '#' number"
+  },
+  {
+   "project": "rust-parallel",
+   "repository": "aaronriekenberg/rust-parallel",
+   "number": 153,
+   "merged": "2026-12-14",
+   "additions": 207,
+   "deletions": 0,
+   "public": true,
+   "title": "Add {.} {/} {//} {/.} path replacement strings"
+  },
+  {
+   "project": "uutils",
+   "repository": "uutils/awk",
+   "number": 237,
+   "merged": "2026-12-15",
+   "additions": 22,
+   "deletions": 1,
+   "public": true,
+   "title": "lexer: keep the backslash of an escaped | or \\ in a regex literal"
+  },
+  {
+   "project": "uutils",
+   "repository": "uutils/awk",
+   "number": 239,
+   "merged": "2026-12-15",
+   "additions": 238,
+   "deletions": 2,
+   "public": true,
+   "title": "cli: keep the leading = of an attached -F value"
+  },
+  {
+   "project": "ADAMIXTURE",
+   "repository": "AI-sandbox/ADAMIXTURE",
+   "number": 16,
+   "merged": "2026-12-16",
+   "additions": 195,
+   "deletions": 19,
+   "public": true,
+   "title": "fix(projection): fit P in the genotype's allele orientation"
+  },
+  {
+   "project": "uutils",
+   "repository": "uutils/awk",
+   "number": 234,
+   "merged": "2026-12-16",
+   "additions": 391,
+   "deletions": 96,
+   "public": true,
+   "title": "awk: apply -v assignments before BEGIN"
+  },
+  {
+   "project": "uutils",
+   "repository": "uutils/awk",
+   "number": 236,
+   "merged": "2026-12-16",
+   "additions": 118,
+   "deletions": 3,
+   "public": true,
+   "title": "interpreter: run range patterns from start through end"
+  },
+  {
+   "project": "uutils",
+   "repository": "uutils/coreutils",
+   "number": 17536,
+   "merged": "2026-12-16",
+   "additions": 45,
+   "deletions": 100,
+   "public": true,
+   "title": "df: drop the macOS-only Capacity column"
+  },
+  {
+   "project": "rea",
+   "repository": "morluto/rea",
+   "number": 19531,
+   "merged": "2026-12-16",
+   "additions": 2878,
+   "deletions": 138,
+   "public": true,
+   "title": "feat(yara): drive YARA-X yr when it is the available command"
+  },
+  {
+   "project": "SparsePainter",
+   "repository": "YaolingYang/SparsePainter",
+   "number": 14,
+   "merged": "2026-12-17",
+   "additions": 1,
+   "deletions": 1,
+   "public": true,
+   "title": "Fix Armadillo build with CMake 4"
+  },
+  {
+   "project": "STITCH",
+   "repository": "rwdavies/STITCH",
+   "number": 122,
+   "merged": "2026-12-17",
+   "additions": 53,
+   "deletions": 17,
+   "public": true,
+   "title": "Avoid quadratic push_back when reading reference haplotype VCF"
+  },
+  {
+   "project": "uutils",
+   "repository": "uutils/awk",
+   "number": 244,
+   "merged": "2026-12-17",
+   "additions": 18,
+   "deletions": 0,
+   "public": true,
+   "title": "awk: do not run the program with --pretty-print"
+  },
+  {
+   "project": "rscode",
+   "repository": "rokartur/rscode",
+   "number": 1010,
+   "merged": "2026-12-17",
+   "additions": 37,
+   "deletions": 2,
+   "public": true,
+   "title": "fix(editor): keep peek and model editors' cursors inside the text"
+  },
+  {
+   "project": "uutils",
+   "repository": "uutils/awk",
+   "number": 240,
+   "merged": "2026-12-18",
+   "additions": 196,
+   "deletions": 3,
+   "public": true,
+   "title": "interpreter: implement for-in loops"
+  },
+  {
+   "project": "orphos",
+   "repository": "FullHuman/orphos",
+   "number": 19,
+   "merged": "2026-12-22",
+   "additions": 522,
+   "deletions": 3,
+   "public": true,
+   "title": "feat: write protein and nucleotide FASTA of the genes (-a, -d)"
+  },
+  {
+   "project": "code2prompt",
+   "repository": "mufeedvh/code2prompt",
+   "number": 363,
+   "merged": "2026-12-22",
+   "additions": 34,
+   "deletions": 0,
+   "public": true,
+   "title": "fix(core): make --no-ignore also drop global and exclude ignores"
+  },
+  {
+   "project": "code2prompt",
+   "repository": "mufeedvh/code2prompt",
+   "number": 364,
+   "merged": "2026-12-22",
+   "additions": 853,
+   "deletions": 14,
+   "public": true,
+   "title": "feat: add --compress to replace file bodies with signatures"
+  },
+  {
+   "project": "orphos",
+   "additions": 417,
+   "deletions": 149,
+   "merged": "2026-12-23",
+   "number": 18,
+   "repository": "FullHuman/orphos",
+   "title": "fix: write GenBank locations on the GFF coordinates and strand",
+   "public": true
+  },
+  {
+   "project": "rust-parallel",
+   "additions": 79,
+   "deletions": 64,
+   "merged": "2026-12-24",
+   "number": 161,
+   "repository": "aaronriekenberg/rust-parallel",
+   "title": "Substitute {} and path forms in commands read from stdin",
+   "public": true
+  },
+  {
+   "project": "uutils",
+   "additions": 410,
+   "deletions": 71,
+   "merged": "2026-12-24",
+   "number": 481,
+   "repository": "uutils/tar",
+   "title": "create: build entry headers in create.rs",
+   "public": true
+  },
+  {
+   "project": "GPUI",
+   "additions": 74,
+   "deletions": 36,
+   "merged": "2026-12-24",
+   "number": 988,
+   "repository": "zed-industries/gpui",
+   "title": "gpui_platform_windows: Handle `ImmGetCompositionStringW` errors while composing text",
+   "public": true
+  }
+ ]
+}
