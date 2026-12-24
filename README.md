@@ -1,7 +1,6 @@
 <a href="https://cameronaaron.com">
   <picture>
-    <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/hero-dark-phone.svg">
-    <source media="(max-width: 600px)" srcset="assets/hero-light-phone.svg">
+    <source media="(max-width: 600px)" srcset="assets/hero-phone.svg">
     <source media="(prefers-color-scheme: dark)" srcset="assets/hero-dark.svg">
     <img src="assets/hero-light.svg" width="100%" alt="Cameron Aaron, M.Ed., Los Angeles. EMT, CNA, software engineer, security researcher and future nurse practitioner. Below the name, a heart monitor draws one beat for each of the 36 pull requests merged into 17 other people's projects; taller beats changed more lines.">
   </picture>
@@ -13,7 +12,7 @@ I'm an EMT, a CNA and a software engineer in Los Angeles. I build privacy and se
 
 ## Things I've made
 
-| | |
+| Project | What it is |
 | :-- | :-- |
 | **[Tantalum](https://github.com/cameronaaron/Tantalum)** | A hardened Chromium browser for macOS, ported from Trivalent. An early test build, not endorsed by the projects it builds on. |
 | **[novachannel](https://github.com/cameronaaron/novachannel)** | Post-quantum messaging in Rust that also tries to hide who is talking to whom. Unaudited research code. |
@@ -26,8 +25,7 @@ I'm an EMT, a CNA and a software engineer in Los Angeles. I build privacy and se
 
 <a href="https://github.com/rwdavies/STITCH/pull/122">
   <picture>
-    <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/stitch-dark-phone.svg">
-    <source media="(max-width: 600px)" srcset="assets/stitch-light-phone.svg">
+    <source media="(max-width: 600px)" srcset="assets/stitch-phone.svg">
     <source media="(prefers-color-scheme: dark)" srcset="assets/stitch-dark.svg">
     <img src="assets/stitch-light.svg" width="100%" alt="Two bars racing in real time. STITCH took 31.97 seconds to read an 80,000-site reference panel before my pull request and 0.35 seconds after it, 92 times faster.">
   </picture>

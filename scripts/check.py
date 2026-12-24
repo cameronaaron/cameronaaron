@@ -39,6 +39,10 @@ for name, text in images.items():
 used = set(re.findall(r'(?:src|srcset)="(assets/[^"]+)"', readme))
 expect(used == {f"assets/{name}" for name in images}, "README and assets/ list different images")
 
+for media in re.findall(r'<source media="([^"]+)"', readme):
+    expect(not ("prefers-color-scheme" in media and "width" in media),
+           f"GitHub drops the width from {media} once a reader picks a theme")
+
 merged = {(r["repository"], r["number"]) for r in rows}
 expect(len(merged) == len(rows), "merged.json repeats a pull request")
 for repo, number in re.findall(r"github\.com/([\w.-]+/[\w.-]+)/pull/(\d+)", readme):

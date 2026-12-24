@@ -340,12 +340,11 @@ def play_card():
 
 def build():
     _, rows, projects = load()
-    images = {"card-capstone.svg": film_card(), "card-playground.svg": play_card()}
+    images = {"card-capstone.svg": film_card(), "card-playground.svg": play_card(),
+              "hero-phone.svg": hero_tall(THEMES["dark"], rows, projects), "stitch-phone.svg": race(THEMES["dark"], False)}
     for name, theme in THEMES.items():
         images[f"hero-{name}.svg"] = hero_wide(theme, rows, projects)
-        images[f"hero-{name}-phone.svg"] = hero_tall(theme, rows, projects)
         images[f"stitch-{name}.svg"] = race(theme, True)
-        images[f"stitch-{name}-phone.svg"] = race(theme, False)
     return images
 
 
