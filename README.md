@@ -1,5 +1,7 @@
 <a href="https://cameronaaron.com">
   <picture>
+    <source media="(max-width: 600px) and (prefers-reduced-motion: reduce)" srcset="assets/hero-phone-still.svg">
+    <source media="(prefers-reduced-motion: reduce)" srcset="assets/hero-still.svg">
     <source media="(max-width: 600px)" srcset="assets/hero-phone.svg">
     <source media="(prefers-color-scheme: dark)" srcset="assets/hero-dark.svg">
     <img src="assets/hero-light.svg" width="100%" alt="Cameron Aaron, M.Ed., Los Angeles. EMT, CNA, software engineer, security researcher and future nurse practitioner. Below the name, a heart monitor draws one beat for each of the 36 pull requests merged into 17 other people's projects; taller beats changed more lines.">
@@ -25,6 +27,8 @@ I'm an EMT, a CNA and a software engineer in Los Angeles. I build privacy and se
 
 <a href="https://github.com/rwdavies/STITCH/pull/122">
   <picture>
+    <source media="(max-width: 600px) and (prefers-reduced-motion: reduce)" srcset="assets/stitch-phone-still.svg">
+    <source media="(prefers-reduced-motion: reduce)" srcset="assets/stitch-still.svg">
     <source media="(max-width: 600px)" srcset="assets/stitch-phone.svg">
     <source media="(prefers-color-scheme: dark)" srcset="assets/stitch-dark.svg">
     <img src="assets/stitch-light.svg" width="100%" alt="Two bars racing in real time. STITCH took 31.97 seconds to read an 80,000-site reference panel before my pull request and 0.35 seconds after it, 92 times faster.">
@@ -46,7 +50,7 @@ I'm an EMT, a CNA and a software engineer in Los Angeles. I build privacy and se
 
 ## Come and play
 
-<a href="https://cameronaaron.com/capstone"><img src="assets/card-capstone.svg" width="400" alt="Bridging Transitions, a five-part educational video series. Explore the capstone."></a>
-<a href="https://cameronaaron.com/#research-playground"><img src="assets/card-playground.svg" width="400" alt="Follow your curiosity: interactive companions to the research. Enter the playground."></a>
+<a href="https://cameronaaron.com/capstone"><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/card-capstone-still.svg"><img src="assets/card-capstone.svg" width="400" alt="Bridging Transitions, a five-part educational video series. Explore the capstone."></picture></a>
+<a href="https://cameronaaron.com/#research-playground"><picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/card-playground-still.svg"><img src="assets/card-playground.svg" width="400" alt="Follow your curiosity: interactive companions to the research. Enter the playground."></picture></a>
 
 <sub>The heartbeats are real: [every pull request behind them](scripts/merged.json), as of December 24, 2026, drawn by [one script](scripts/build.py).</sub>

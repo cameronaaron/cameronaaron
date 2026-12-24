@@ -32,6 +32,8 @@ for name, text in images.items():
     ids = set(re.findall(r'\bid="([^"]+)"', text))
     missing = set(re.findall(r'href="#([^"]+)"|url\(#([^)]+)\)', text))
     expect(all((a or b) in ids for a, b in missing), f"{name} points at an id it does not define")
+    if name.endswith("-still.svg"):
+        expect(build.FROZEN in text and "infinite}" not in text, f"{name} still moves")
     if name.startswith("hero"):
         beats = text.count('class="readout"')
         expect(beats == len(rows), f"{name} has {beats} beats for {len(rows)} pull requests")

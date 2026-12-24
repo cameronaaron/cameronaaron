@@ -105,6 +105,8 @@ STILL = ("<style>.still{display:none}.sway{animation:sway 7s ease-in-out infinit
          "@keyframes sway{50%{transform:rotate(var(--to))}}"
          "@media (prefers-reduced-motion:reduce){.moving{display:none}.still{display:inline}.sway{animation:none}}</style>")
 
+FROZEN = "<style>.moving{display:none}</style>"
+
 
 def n(value):
     return f"{value:.2f}".rstrip("0").rstrip(".")
@@ -345,6 +347,8 @@ def build():
     for name, theme in THEMES.items():
         images[f"hero-{name}.svg"] = hero_wide(theme, rows, projects)
         images[f"stitch-{name}.svg"] = race(theme, True)
+    for name in ("hero-dark", "hero-phone", "stitch-dark", "stitch-phone", "card-capstone", "card-playground"):
+        images[f"{name.removesuffix('-dark')}-still.svg"] = images[f"{name}.svg"].replace(STILL, FROZEN)
     return images
 
 
