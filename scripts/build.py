@@ -341,16 +341,73 @@ def play_card():
                 "Interactive companions to the research", "Follow your curiosity.", "Enter the playground")
 
 
+def helix():
+    """A double helix seen side on: each rung's ends swing on a cosine, nearer ends drawn larger."""
+    rungs, reach, frames, clock = 13, 74, 24, 'dur="9s" repeatCount="indefinite"'
+    still, moving = [], []
+    for i in range(rungs):
+        y = -168 + i * 28
+        turn = [2 * math.pi * f / frames + i * .52 for f in range(frames + 1)]
+        ends = [([reach * math.cos(a + side) for a in turn], [7.5 + 3.5 * math.sin(a + side) for a in turn], fill)
+                for side, fill in ((0, HIVIS), (math.pi, PAPER))]
+        track = lambda name, seen: f'<animate attributeName="{name}" values="{";".join(n(v) for v in seen)}" {clock}/>'
+        for out, live in ((still, False), (moving, True)):
+            (a, _, _), (b, _, _) = ends
+            out.append(f'<line x1="{n(a[0])}" x2="{n(b[0])}" y1="{y}" y2="{y}" stroke="{MIST}" stroke-opacity=".55" stroke-width="3">'
+                       + (track("x1", a) + track("x2", b) if live else "") + "</line>")
+            for xs, radii, fill in ends:
+                out.append(f'<circle cx="{n(xs[0])}" cy="{y}" r="{n(radii[0])}" fill="{fill}">'
+                           + (track("cx", xs) + track("r", radii) if live else "") + "</circle>")
+    return f'<g class="moving">{"".join(moving)}</g><g class="still">{"".join(still)}</g>'
+
+
+def mirror_card():
+    art = ('<defs><clipPath id="glass"><ellipse rx="128" ry="176"/></clipPath></defs><g transform="translate(320 288) scale(.92)">'
+           f'<ellipse rx="146" ry="194" fill="none" stroke="{PAPER}" stroke-width="3"/><ellipse rx="128" ry="176" fill="#16309c"/>'
+           f'<g clip-path="url(#glass)"><g transform="rotate(14)">{helix()}</g>'
+           f'<path d="M-150 -40L-20 -190H30L-150 20Z" fill="{PAPER}" opacity=".1"/></g></g>')
+    return card(BLUE, PAPER, PAPER, HIVIS, "#6d86e8", "Your genome, not your face", art,
+                "2021 Bridget Baird Award", "Genetic Reflexions", "Look into the mirror")
+
+
+def eyes(gap, wide, tall, delay):
+    clock = f'dur="6s" begin="-{delay}s" repeatCount="indefinite"'
+    lens = f'M{-wide} 0Q0 {-tall * 2} {wide} 0Q0 {tall * 2} {-wide} 0Z'
+
+    def pair(live):
+        blink = (f'<animateTransform attributeName="transform" type="scale" values="1 1;1 1;1 .06;1 1;1 1" '
+                 f'keyTimes="0;.44;.46;.485;1" {clock}/>') if live else ""
+        look = (f'<animateTransform attributeName="transform" type="translate" values="0 0;0 0;{n(wide * .32)} 0;{n(wide * .32)} 0;{n(-wide * .32)} 0;'
+                f'{n(-wide * .32)} 0;0 0" keyTimes="0;.12;.15;.4;.52;.8;1" {clock}/>') if live else ""
+        return "".join(f'<g transform="translate({x} 0)"><g><path d="{lens}" fill="{HIVIS}"/>'
+                       f'<g><ellipse rx="{n(wide * .2)}" ry="{n(tall * .86)}" fill="{INK}"/>{look}</g>{blink}</g></g>' for x in (-gap, gap))
+    return f'<g class="moving">{pair(True)}</g><g class="still">{pair(False)}</g>'
+
+
+def cat_card():
+    head = "M-128 -60L-116 -168Q-112 -182 -99 -173L-46 -128Q0 -140 46 -128L99 -173Q112 -182 116 -168L128 -60Q150 100 0 108Q-150 100 -128 -60Z"
+    whiskers = "".join(f'<path d="M{side * 70} {44 + i * 14}L{side * 168} {34 + i * 24}" stroke="{SLATE}" stroke-width="2.5"/>'
+                       for side in (-1, 1) for i in range(2))
+    art = ('<g transform="translate(236 316)">'
+           f'<path d="{head}" fill="{PAPER}"/><path d="M-98 -142L-92 -92L-64 -114ZM98 -142L92 -92L64 -114Z" fill="#f2b8b5"/>'
+           f'{whiskers}<g transform="translate(0 -14)">{eyes(56, 36, 24, 0)}</g>'
+           f'<path d="M-11 38H11L0 50Z" fill="#e58f8a"/><path d="M0 50V60M0 60Q-14 76 -28 64M0 60Q14 76 28 64" fill="none" stroke="{INK}" stroke-width="3" stroke-linecap="round"/></g>'
+           '<g transform="translate(486 214)"><path transform="scale(.62)" d="' + head + f'" fill="#0a1224"/><g transform="translate(0 -8)">{eyes(35, 23, 15, 2.6)}</g></g>')
+    return card(INK, PAPER, PAPER, HIVIS, "#46516a", "You’re a cat, home alone", art,
+                "A multiplayer 3D physics game", "It Was The Dog", "Blame the dog")
+
+
 def build():
     _, rows, projects = load()
     images = {"card-capstone.svg": film_card(), "card-playground.svg": play_card(),
+              "card-mirror.svg": mirror_card(), "card-cat.svg": cat_card(),
               "hero-phone.svg": hero_tall(THEMES["dark"], rows, projects), "stitch-phone.svg": race(THEMES["dark"], False)}
     for name, theme in THEMES.items():
         images[f"hero-{name}.svg"] = hero_wide(theme, rows, projects)
         images[f"stitch-{name}.svg"] = race(theme, True)
     moving = {"hero": images["hero-dark.svg"], "hero-phone": images["hero-phone.svg"],
               "stitch": race(THEMES["dark"], True, still=True), "stitch-phone": race(THEMES["dark"], False, still=True),
-              "card-capstone": images["card-capstone.svg"], "card-playground": images["card-playground.svg"]}
+              **{f"card-{name}": images[f"card-{name}.svg"] for name in ("capstone", "playground", "mirror", "cat")}}
     images |= {f"{name}-still.svg": text.replace(STILL, FROZEN) for name, text in moving.items()}
     return images
 
