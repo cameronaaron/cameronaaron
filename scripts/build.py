@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run --script
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["fonttools>=4.50", "uharfbuzz>=0.40"]
+# dependencies = ["fonttools>=4.50", "numpy>=2", "uharfbuzz>=0.40"]
 # ///
 """Draws every image in assets/ from merged.json. Run: uv run scripts/build.py"""
 
@@ -10,13 +10,17 @@ import io
 import json
 import math
 import pathlib
+import re
 import urllib.request
 
+import numpy as np
 import uharfbuzz as hb
 from fontTools.pens.svgPathPen import SVGPathPen
 from fontTools.pens.transformPen import TransformPen
 from fontTools.ttLib import TTFont
 from fontTools.varLib import instancer
+
+import sculpture
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 FONTS = ROOT / ".fonts"
@@ -32,12 +36,8 @@ PAPER, SURFACE, INK, SLATE = "#f4f5f7", "#ffffff", "#0f1b33", "#4e5a72"
 BLUE, HIVIS, GREEN, MIST = "#2147d9", "#d8f24b", "#0b7a52", "#c3cbdb"
 MONITOR = "#0a1224"
 
-THEMES = {
-    "light": dict(card=PAPER, text=INK, soft=SLATE, label=BLUE, rule="#d5dae3", live=GREEN,
-                  panel=INK, mark=HIVIS, marked=INK, track="#e0e4eb", slow="#8b95a9", fast=BLUE),
-    "dark": dict(card=INK, text=PAPER, soft=MIST, label=HIVIS, rule="#2c3a58", live=HIVIS,
-                 panel=MONITOR, mark=BLUE, marked=PAPER, track="#1b2946", slow="#7f8cab", fast=HIVIS),
-}
+SKY = "#8ea4ff"
+FLAME = "#e2401b"
 
 
 class Face:
@@ -193,74 +193,85 @@ def monitor(rows, x, width, base, tallest, panel, readout_y, readout_size):
     return "".join(out)
 
 
-ROLES = [("Clinical care", "EMT, CNA"), ("Engineering", "Software engineer"),
-         ("Security", "Security researcher"), ("NP path", "Future nurse practitioner")]
+LINES = {"heart": "is trained to restart hearts.", "helix": "made a genome tool 92× faster.",
+         "brain": "studied how minds wander.", "rocket": "did space medicine at SpaceX.",
+         "lock": "locks down browsers and phones."}
+CAPTION = "Every heartbeat is a pull request merged into someone else’s project."
 
 
-def roles(t, x, y, width, gap, size, small):
-    out, cycle = [], 12
-    for i, (label, role) in enumerate(ROLES):
-        top, length = y + i * gap, SERIF.width(role, size, -.015) + 16
-        a, b = i / 4, (i + 1) / 4
-        keys = f"0;{a:.4f};{a + .05:.4f};{b - .04:.4f};{b - .0001:.4f};1"
-        out.append(rect(x, top, width, 1.5, t["rule"]))
-        out.append(SEMI.draw(label, x, top + 30, small, t["label"]))
-        out.append(f'<g class="moving"><rect x="{n(x - 6)}" y="{n(top + 41 + size * .28)}" width="0" height="{n(size * .78)}" '
-                   f'fill="{t["mark"]}"><animate attributeName="width" values="0;0;{n(length)};{n(length)};0;0" '
-                   f'keyTimes="{keys}" dur="{cycle}s" repeatCount="indefinite"/></rect></g>')
-        out.append(SERIF.draw(role, x, top + 41 + size * .86, size, t["text"], -.015))
-    return "".join(out)
+def night(w, h, x, y, reach, r):
+    return (f'<defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#101d3a"/><stop offset="1" stop-color="#070d1b"/></linearGradient>'
+            f'<radialGradient id="aura" gradientUnits="userSpaceOnUse" cx="{x}" cy="{y}" r="{reach}"><stop stop-color="{BLUE}" stop-opacity=".62"/>'
+            f'<stop offset=".5" stop-color="{BLUE}" stop-opacity=".2"/><stop offset="1" stop-color="{BLUE}" stop-opacity="0"/></radialGradient></defs>'
+            + rect(0, 0, w, h, "url(#sky)", r) + rect(0, 0, w, h, "url(#aura)", r))
 
 
-def status(t, x, y, size):
-    return (f'<circle cx="{x + 7}" cy="{n(y - size * .33)}" r="6" fill="{t["live"]}"/>'
-            f'<g class="moving"><circle cx="{x + 7}" cy="{n(y - size * .33)}" r="6" fill="none" stroke="{t["live"]}" stroke-width="2">'
-            '<animate attributeName="r" values="6;15" dur="2s" repeatCount="indefinite"/>'
+def lights(count, x, y, radius, loop):
+    """The sculpture: three colours of light, each one path whose points move between keyframes."""
+    times, frames, _ = sculpture.flight(count, loop)
+    keys = ";".join(f"{t:.4f}".rstrip("0").rstrip(".") for t in times)
+    out = ""
+    for k, (color, width) in enumerate(((HIVIS, 4.3), (PAPER, 3.5), (SKY, 3.9))):
+        spots = [np.rint(f[k::3] * radius).astype(int) for f in frames]
+        shapes = ["".join(f"M{a} {b}h.1" for a, b in f) for f in spots]
+        look = f'fill="none" stroke="{color}" stroke-width="{width}" stroke-linecap="round"'
+        out += (f'<path class="moving" {look} d="{shapes[0]}"><animate attributeName="d" dur="{loop}s" repeatCount="indefinite" '
+                f'keyTimes="{keys}" values="{";".join(shapes)}"/></path><path class="still" {look} d="{shapes[0]}"/>')
+    return (f'<g transform="translate({x} {y})"><g>{out}<animateTransform attributeName="transform" type="scale" dur="1s" '
+            'repeatCount="indefinite" values="1;1;1.045;1;1" keyTimes="0;.44;.54;.8;1"/></g></g>')
+
+
+def sentences(x, y, size, loop):
+    scene, out = loop / len(LINES), []
+    for i, (name, text) in enumerate(LINES.items()):
+        start, end = i * scene, (i + 1) * scene
+        away, back = sculpture.FLOW * .72, sculpture.FLOW * .42
+        marks = [(0, 1), (end - away, 1), (end - away + .35, 0), (loop - back, 0), (loop, 1)] if i == 0 else \
+                [(0, 0), (start - back, 0), (start, 1), (end - away, 1), (end - away + .35, 0), (loop, 0)]
+        values, keys = ";".join(str(v) for _, v in marks), ";".join(f"{t / loop:.5f}" for t, _ in marks)
+        out.append(f'<g opacity="{int(i == 0)}">{SERIF.draw(text, x, y, size, HIVIS, -.02)}<animate attributeName="opacity" '
+                   f'values="{values}" keyTimes="{keys}" dur="{loop}s" repeatCount="indefinite"/></g>')
+    return f'<g class="moving">{"".join(out)}</g><g class="still">{SERIF.draw(LINES["heart"], x, y, size, HIVIS, -.02)}</g>'
+
+
+def status(x, y, size):
+    spot = f'cx="{x + 7}" cy="{n(y - size * .33)}"'
+    return (f'<circle {spot} r="6" fill="{HIVIS}"/><g class="moving"><circle {spot} r="6" fill="none" stroke="{HIVIS}" stroke-width="2">'
+            '<animate attributeName="r" values="6;17" dur="2s" repeatCount="indefinite"/>'
             '<animate attributeName="opacity" values=".8;0" dur="2s" repeatCount="indefinite"/></circle></g>'
-            + SANS.draw("Los Angeles, CA", x + 28, y, size, t["soft"]))
+            + SANS.draw("Open to work in Los Angeles", x + 28, y, size, MIST))
 
 
 def vital(x, y, figure, caption, size):
     return SERIF.draw(figure, x, y, size, PAPER, -.03) + SANS.draw(caption, x, y + 30, 20, MIST)
 
 
-CAPTION = "Every heartbeat is a pull request merged into someone else’s project."
+def hero_wide(rows, projects):
+    w, h, size, tight = 1280, 830, 178, -.035
+    return svg(w, h, "Cameron Aaron", "".join([
+        night(w, h, 968, 300, 470, 32), lights(1140, 968, 296, 222, len(rows)), status(60, 84, 22),
+        SERIF.draw("Cameron", 50, 270, size, PAPER, tight), SERIF.draw("Aaron", 50, 424, size, PAPER, tight),
+        sentences(58, 508, 50, len(rows)),
+        rect(28, 566, w - 56, 236, "#050a16", 22, ' fill-opacity=".72"'), SANS.draw(CAPTION, 60, 610, 22, MIST),
+        monitor(rows, 60, 948, 724, 84, "#080e1c", 782, 22), rect(1040, 594, 1.5, 180, "#33415f"),
+        vital(1072, 646, str(len(rows)), "merged", 62), vital(1072, 748, str(projects), "projects", 62)]))
 
 
-def hero_wide(t, rows, projects):
-    w, h = 1280, 772
-    size, tight = 184, -.035
-    aaron = SERIF.width("Aaron", size, tight)
-    body = [rect(0, 0, w, h, t["card"], 32), status(t, 56, 78, 21),
-            SERIF.draw("Cameron", 48, 238, size, t["text"], tight), SERIF.draw("Aaron", 48, 400, size, t["text"], tight),
-            SERIF.draw("M.Ed.", 48 + aaron + 24, 400, 46, t["soft"], -.01),
-            roles(t, 812, 62, 412, 93, 38, 20),
-            rect(28, 462, w - 56, 282, t["panel"], 22), SANS.draw(CAPTION, 60, 508, 22, MIST),
-            monitor(rows, 60, 948, 654, 112, t["panel"], 720, 22),
-            rect(1040, 494, 1.5, 218, "#33415f"),
-            vital(1072, 562, str(len(rows)), "merged", 80), vital(1072, 680, str(projects), "projects", 80)]
-    return svg(w, h, "Cameron Aaron", "".join(body))
-
-
-def hero_tall(t, rows, projects):
-    w, h = 640, 1090
-    size, tight = 160, -.035
-    aaron = SERIF.width("Aaron", size, tight)
-    first, second = "Every heartbeat is a pull request", "merged into someone else’s project."
-    body = [rect(0, 0, w, h, t["card"], 28), status(t, 40, 66, 25),
-            SERIF.draw("Cameron", 32, 206, size, t["text"], tight), SERIF.draw("Aaron", 32, 346, size, t["text"], tight),
-            SERIF.draw("M.Ed.", 32 + aaron + 18, 346, 42, t["soft"], -.01),
-            roles(t, 40, 392, 560, 93, 40, 24),
-            rect(20, 776, w - 40, 294, t["panel"], 20),
-            SANS.draw(first, 44, 820, 25, MIST), SANS.draw(second, 44, 852, 25, MIST),
-            monitor(rows, 44, 552, 984, 96, t["panel"], 1046, 23)]
-    return svg(w, h, "Cameron Aaron", "".join(body))
+def hero_tall(rows, projects):
+    w, h, size, tight = 640, 1180, 160, -.035
+    return svg(w, h, "Cameron Aaron", "".join([
+        night(w, h, 320, 660, 420, 28), status(40, 72, 26),
+        SERIF.draw("Cameron", 32, 220, size, PAPER, tight), SERIF.draw("Aaron", 32, 358, size, PAPER, tight),
+        sentences(40, 432, 45, len(rows)), lights(840, 320, 676, 196, len(rows)),
+        rect(20, 906, w - 40, 254, "#050a16", 20, ' fill-opacity=".72"'),
+        SANS.draw("Every heartbeat is a pull request", 44, 948, 25, MIST), SANS.draw("merged into someone else’s project.", 44, 980, 25, MIST),
+        monitor(rows, 44, 552, 1084, 74, "#080e1c", 1138, 23)]))
 
 
 BEFORE, AFTER = 31.966, 0.347
 
 
-def race(t, wide, still=False):
+def race(wide, still=False):
     w, h = (1280, 420) if wide else (640, 560)
     pad, big, small = (56, 62, 23) if wide else (40, 48, 25)
     span = w - 2 * pad
@@ -274,28 +285,28 @@ def race(t, wide, still=False):
     def lane(y, name, seconds, fill, tall):
         full = span * seconds / BEFORE
         label = f"{seconds:.2f} s"
-        return (SEMI.draw(name, pad, y - 14, small, t["text"]) + SANS.draw(label, w - pad, y - 14, small, t["soft"], anchor="end")
-                + rect(pad, y, span, tall, t["track"], 5)
+        return (SEMI.draw(name, pad, y - 14, small, PAPER) + SANS.draw(label, w - pad, y - 14, small, MIST, anchor="end")
+                + rect(pad, y, span, tall, "#1b2946", 5)
                 + rect(pad, y, full, tall, fill, 5, ' class="still"')
                 + f'<rect class="moving" x="{pad}" y="{y}" width="{n(full)}" height="{tall}" rx="5" fill="{fill}">'
                 f'<animate attributeName="width" values="0;0;{n(full)};{n(full)}" '
                 f'keyTimes="0;{at(0)};{at(seconds)};1" {spin}/></rect>')
 
-    body = [rect(0, 0, w, h, t["card"], 28)]
+    body = [rect(0, 0, w, h, INK, 28)]
     if wide:
-        body += [SERIF.draw("The same file, read twice.", pad, 96, big, t["text"], -.03),
-                 SANS.draw(f"STITCH reading an 80,000-site reference panel. {note}", pad, 142, small, t["soft"]),
+        body += [SERIF.draw("The same file, read twice.", pad, 96, big, PAPER, -.03),
+                 SANS.draw(f"STITCH reading an 80,000-site reference panel. {note}", pad, 142, small, MIST),
                  rect(w - pad - length - 40, 44, length + 40, 106, HIVIS, 14),
                  SERIF.draw(factor, w - pad - 20 - length, 126, big * 1.5, INK, -.03)]
         lanes = (218, 324)
     else:
-        body += [SERIF.draw("The same file,", pad, 82, big, t["text"], -.03), SERIF.draw("read twice.", pad, 132, big, t["text"], -.03),
+        body += [SERIF.draw("The same file,", pad, 82, big, PAPER, -.03), SERIF.draw("read twice.", pad, 132, big, PAPER, -.03),
                  rect(w - pad - length - 28, 48, length + 28, 88, HIVIS, 12),
                  SERIF.draw(factor, w - pad - 14 - length, 116, big * 1.5, INK, -.03),
-                 SANS.draw("STITCH reading an 80,000-site reference", pad, 188, small, t["soft"]),
-                 SANS.draw(f"panel. {note}", pad, 222, small, t["soft"])]
+                 SANS.draw("STITCH reading an 80,000-site reference", pad, 188, small, MIST),
+                 SANS.draw(f"panel. {note}", pad, 222, small, MIST)]
         lanes = (320, 450)
-    body += [lane(lanes[0], "Before my pull request", BEFORE, t["slow"], 44), lane(lanes[1], "After", AFTER, t["fast"], 44)]
+    body += [lane(lanes[0], "Before my pull request", BEFORE, "#7f8cab", 44), lane(lanes[1], "After", AFTER, HIVIS, 44)]
     return svg(w, h, "STITCH before and after", "".join(body))
 
 
@@ -304,12 +315,13 @@ def arrow(x, y, color):
             f'<path d="M{x - 8} {y + 8}L{x + 8} {y - 8}M{x - 5} {y - 8}H{x + 8}V{y + 5}" fill="none" stroke="{color}" stroke-width="2.4"/>')
 
 
-def card(ground, text, soft, eyebrow_fill, rule, top, art, eyebrow, title, action):
-    w, h = 640, 660
+def card(ground, text, eyebrow_fill, rule, top, art, eyebrow, title, action):
+    w, h = 640, 560
+    stage = f'<g transform="translate(320 244) scale(.8) translate(-320 -285)">{art}</g>'
     return svg(w, h, title, "".join([
-        rect(0, 0, w, h, ground, 32), SEMI.draw(top, 40, 68, 23, text), arrow(573, 60, text), art,
-        SEMI.draw(eyebrow, 40, 508, 23, eyebrow_fill), SERIF.draw(title, 40, 562, 52, text, -.03),
-        rect(40, 588, 560, 1.5, rule), SEMI.draw(action, 40, 630, 24, soft)]))
+        rect(0, 0, w, h, ground, 32), stage, SEMI.draw(top, 40, 62, 23, text), arrow(575, 56, text),
+        SEMI.draw(eyebrow, 40, 430, 23, eyebrow_fill), SERIF.draw(title, 40, 480, 50, text, -.03),
+        rect(40, 502, 560, 1.5, rule), SEMI.draw(action, 40, 537, 23, text)]))
 
 
 def tilt(rest, to, inner):
@@ -323,7 +335,7 @@ def film_card():
              + BOLD.draw("PERSON.", 0, 84, 58, INK, -.04, "middle"))
     art = ('<g transform="translate(320 285) scale(.96)">' + sheet(-54, BLUE, -16, -23) + sheet(54, HIVIS, 13, 21)
            + tilt(-4, 0, paper(PAPER) + words) + "</g>")
-    return card(INK, PAPER, PAPER, HIVIS, "#46516a", "Education and storytelling", art,
+    return card(INK, PAPER, HIVIS, "#46516a", "Education and storytelling", art,
                 "A five-part educational video series", "Bridging Transitions", "Explore the capstone")
 
 
@@ -337,7 +349,7 @@ def play_card():
            + tilt(-28, -8, ring(238, 112, "") + dot(238, 112, 12, INK, 9))
            + tilt(24, 46, ring(220, 120, ' stroke-dasharray="7 7"') + dot(220, 120, 9, BLUE, 13))
            + SERIF.draw("what", 0, -4, 124, INK, -.05, "middle") + ITALIC.draw("if?", 0, 88, 124, INK, -.05, "middle") + "</g>")
-    return card(HIVIS, INK, INK, INK, "#8fa03a", "Research you can touch", art,
+    return card(HIVIS, INK, INK, "#8fa03a", "Research you can touch", art,
                 "Interactive companions to the research", "Follow your curiosity.", "Enter the playground")
 
 
@@ -366,7 +378,7 @@ def mirror_card():
            f'<ellipse rx="146" ry="194" fill="none" stroke="{PAPER}" stroke-width="3"/><ellipse rx="128" ry="176" fill="#16309c"/>'
            f'<g clip-path="url(#glass)"><g transform="rotate(14)">{helix()}</g>'
            f'<path d="M-150 -40L-20 -190H30L-150 20Z" fill="{PAPER}" opacity=".1"/></g></g>')
-    return card(BLUE, PAPER, PAPER, HIVIS, "#6d86e8", "Your genome, not your face", art,
+    return card(BLUE, PAPER, HIVIS, "#6d86e8", "Your genome, not your face", art,
                 "2021 Bridget Baird Award", "Genetic Reflexions", "Look into the mirror")
 
 
@@ -393,23 +405,134 @@ def cat_card():
            f'{whiskers}<g transform="translate(0 -14)">{eyes(56, 36, 24, 0)}</g>'
            f'<path d="M-11 38H11L0 50Z" fill="#e58f8a"/><path d="M0 50V60M0 60Q-14 76 -28 64M0 60Q14 76 28 64" fill="none" stroke="{INK}" stroke-width="3" stroke-linecap="round"/></g>'
            '<g transform="translate(486 214)"><path transform="scale(.62)" d="' + head + f'" fill="#0a1224"/><g transform="translate(0 -8)">{eyes(35, 23, 15, 2.6)}</g></g>')
-    return card(INK, PAPER, PAPER, HIVIS, "#46516a", "You’re a cat, home alone", art,
+    return card(INK, PAPER, HIVIS, "#46516a", "You’re a cat, home alone", art,
                 "A multiplayer 3D physics game", "It Was The Dog", "Blame the dog")
+
+
+def ticks(name, marks, seconds, begin=0):
+    values, keys = ";".join(str(v) for _, v in marks), ";".join(n4(t) for t, _ in marks)
+    return f'<animate attributeName="{name}" values="{values}" keyTimes="{keys}" dur="{seconds}s" begin="{begin}s" repeatCount="indefinite"/>'
+
+
+def n4(value):
+    return f"{value:.4f}".rstrip("0").rstrip(".")
+
+
+def both(moving, still):
+    return f'<g class="moving">{moving}</g><g class="still">{still}</g>'
+
+
+def shield_card():
+    window = (f'<rect x="-205" y="-150" width="410" height="300" rx="20" fill="#16309c" stroke="{PAPER}" stroke-width="3"/>'
+              f'<path d="M-205 -98H205" stroke="{PAPER}" stroke-width="3"/>'
+              + "".join(f'<circle cx="{x}" cy="-124" r="7" fill="{PAPER}"/>' for x in (-178, -154, -130)))
+    shield = "M0 -84C26 -64 54 -56 82 -54C84 22 56 72 0 104C-56 72 -84 22 -82 -54C-54 -56 -26 -64 0 -84Z"
+    sparks, rest = "", ""
+    for i in range(14):
+        a = i * 2.399
+        away, hit, off = [(rad * math.cos(turn) * 1.22, 4 + rad * math.sin(turn) * .74) for rad, turn in ((300, a), (112, a), (190, a + .55))]
+        start = (i * .37) % 1
+        path = lambda k: ((0, n(away[k])), (.45, n(hit[k])), (.8, n(off[k])), (1, n(off[k])))
+        sparks += (f'<circle r="7" fill="{PAPER}" cx="{n(hit[0])}" cy="{n(hit[1])}">' + ticks("cx", path(0), 3.6, -start * 3.6) + ticks("cy", path(1), 3.6, -start * 3.6)
+                   + ticks("opacity", ((0, 0), (.12, 1), (.45, 1), (.8, 0), (1, 0)), 3.6, -start * 3.6)
+                   + f'</circle><circle cx="{n(hit[0])}" cy="{n(hit[1])}" r="4" fill="none" stroke="{HIVIS}" stroke-width="3" opacity="0">'
+                   + ticks("r", ((0, 4), (.45, 4), (.62, 26), (1, 26)), 3.6, -start * 3.6)
+                   + ticks("opacity", ((0, 0), (.449, 0), (.45, 1), (.62, 0), (1, 0)), 3.6, -start * 3.6) + "</circle>")
+        rest += f'<circle r="7" fill="{PAPER}" cx="{n(off[0])}" cy="{n(off[1])}"/>'
+    art = (f'<g transform="translate(320 285)">{window}<path d="{shield}" fill="{HIVIS}"/>'
+           f'<path d="M-30 12L-8 36L34 -18" fill="none" stroke="{INK}" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>{both(sparks, rest)}</g>')
+    return card(BLUE, PAPER, HIVIS, "#6d86e8", "Early test build", art, "A hardened Chromium browser for macOS", "Tantalum", "See how it’s built")
+
+
+def steps_card():
+    count, out, rest = 17, "", ""
+    for i in range(count):
+        t = i / (count - 1)
+        x, y = -275 + 550 * t, 78 * math.sin(t * 5.6 + .5) - 10
+        lean = math.degrees(math.atan2(78 * 5.6 * math.cos(t * 5.6 + .5), 550)) + 90
+        side = 17 if i % 2 else -17
+        foot = (f'<g transform="translate({n(x)} {n(y)}) rotate({n(lean)}) translate({side} 0)"><ellipse cy="-9" rx="10.5" ry="17" fill="{HIVIS}"/>'
+                f'<ellipse cy="19" rx="7.5" ry="9" fill="{HIVIS}"/></g>')
+        at = .02 + t * .5
+        out += (f'<g opacity="{n(.15 + .85 * t)}">{foot}' + ticks("opacity", ((0, .07), (at, .07), (at + .012, 1), (min(at + .42, .985), .07), (1, .07)), 9) + "</g>")
+        rest += f'<g opacity="{n(.15 + .85 * t)}">{foot}</g>'
+    room = "".join(f'<path d="M{x} -165L{x * 1.75:.0f} 185" stroke="{SKY}" stroke-opacity=".22" stroke-width="2"/>' for x in range(-180, 181, 60)) + \
+           "".join(f'<path d="M{-180 - k * 45 * (k + 1) / 5:.0f} {y}H{180 + k * 45 * (k + 1) / 5:.0f}" stroke="{SKY}" stroke-opacity=".22" stroke-width="2"/>'
+                   for k, y in enumerate((-165, -115, -40, 60, 185))) 
+    return card(INK, PAPER, HIVIS, "#46516a", "It never keeps a camera frame", f'<g transform="translate(320 285)">{room}{both(out, rest)}</g>',
+                "An offline gallery installation", "The Room Remembers You", "Walk in")
+
+
+def cipher_card():
+    rng, word, pitch, size = np.random.default_rng(3), "hello", 104, 150
+    noise = "0123456789abcdef#%&@$?"
+    shared, field = {}, ""
+    for row in range(7):
+        line = " ".join("".join(rng.choice(list("0123456789abcdef"), 2)) for _ in range(12))
+        text = SANS.stamp(line, -270, -158 + row * 56, 33, SKY, shared)
+        field += f'<g opacity=".26">{text}<g class="moving">{ticks("opacity", ((0, .26), (.5, .1), (1, .26)), 3 + row % 3, -row)}</g></g>'
+    moving, still = "", ""
+    for i, letter in enumerate(word):
+        x = (i - 2) * pitch
+        place = lambda ch, fill: BOLD.draw(ch, x, 52, size, fill, 0, "middle") if ch != letter else SERIF.draw(ch, x, 52, size * 1.12, fill, 0, "middle")
+        done, loop, hops = 1.6 + i * .45, 8.0, 9
+        for k in range(hops):
+            a, b = done * k / hops / loop, done * (k + 1) / hops / loop
+            marks = ((0, 1), (b, 0), (1, 0)) if k == 0 else ((0, 0), (a, 1), (b, 0), (1, 0))
+            moving += f'<g opacity="0">{place(str(rng.choice(list(noise))), HIVIS)}{ticks("opacity", marks, loop).replace("<animate ", chr(60) + "animate calcMode=" + chr(34) + "discrete" + chr(34) + " ")}</g>'
+        moving += f'<g>{place(letter, PAPER)}{ticks("opacity", ((0, 0), (done / loop, 1), (.97, 1), (1, 0)), loop).replace("<animate ", chr(60) + "animate calcMode=" + chr(34) + "discrete" + chr(34) + " ")}</g>'
+        still += place(letter, PAPER)
+    glyphs = "".join(f'<path id="{key}" d="{d}"/>' for key, d in shared.values() if d)
+    veil = rect(-300, -92, 600, 178, INK, 26, ' fill-opacity=".94"')
+    return card(INK, PAPER, HIVIS, "#46516a", "Unaudited research code", f'<defs>{glyphs}</defs><g transform="translate(320 285)">{field}{veil}{both(moving, still)}</g>',
+                "Post-quantum messaging in Rust", "novachannel", "Read the cryptography")
+
+
+def fire_card():
+    ridges = ""
+    for k in range(6):
+        size, points = 62 + k * 34, []
+        for d in range(0, 360, 12):
+            a = math.radians(d)
+            wobble = 1 + .13 * math.sin(3 * a + k * .35) + .07 * math.sin(5 * a - k * .5)
+            points.append((size * wobble * math.cos(a) * 1.3 - 70, size * wobble * math.sin(a) * .62 + 6))
+        ridges += '<path d="M' + "L".join(f"{x:.0f} {y:.0f}" for x, y in points) + f'Z" fill="none" stroke="{INK}" stroke-opacity=".28" stroke-width="2.4" stroke-linejoin="round"/>'
+    house = (f'<g transform="translate(-70 22)"><circle r="42" fill="{INK}"/><path d="M-21 0L0 -20L21 0M-14 -5V17H14V-5" fill="none" stroke="{HIVIS}" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/></g>')
+    rings = "".join(f'<circle cx="-70" cy="22" r="42" fill="none" stroke="{INK}" stroke-width="4" opacity="0">' + ticks("r", ((0, 42), (1, 250)), 4, -i * 1.33)
+                    + ticks("opacity", ((0, .7), (1, 0)), 4, -i * 1.33) + "</circle>" for i in range(3))
+    flame = "M0 -46C10 -24 34 -14 30 14C28 36 12 44 0 44C-14 44 -30 34 -30 12C-30 -4 -18 -8 -14 -22C-8 -14 -4 -16 0 -46Z"
+    core = "M0 -4C6 8 15 12 13 26C12 36 6 40 0 40C-7 40 -13 36 -13 25C-13 16 -4 12 0 -4Z"
+    fire = lambda live: (f'<g><g><path d="{flame}" fill="{FLAME}"/><path d="{core}" fill="#ffc83d"/>'
+                         + ('<animateTransform attributeName="transform" type="scale" values="1 1;1.08 .93;.95 1.09;1 1" dur=".7s" repeatCount="indefinite"/>' if live else "") + "</g>"
+                         + ('<animateTransform attributeName="transform" type="translate" values="238 -128;96 -52;96 -52;238 -128" keyTimes="0;.6;.94;1" dur="9s" repeatCount="indefinite"/>' if live else "") + "</g>")
+    def sign(text, fill, ink):
+        wide = SEMI.width(text, 32) + 44
+        return rect(-70 - wide / 2, 88, wide, 56, fill, 28) + SEMI.draw(text, -70, 127, 32, ink, 0, "middle")
+    calm, go = sign("SAFE", INK, HIVIS), sign("EVACUATE", FLAME, "#ffffff")
+    flip = lambda body, marks: f'<g>{body}{ticks("opacity", marks, 9)}</g>'
+    moving = rings + fire(True) + flip(calm, ((0, 1), (.42, 1), (.44, 0), (.95, 0), (1, 1))) + flip(go, ((0, 0), (.42, 0), (.44, 1), (.95, 1), (1, 0)))
+    still = f'<g transform="translate(200 -108)">{fire(False)}</g>{calm}'
+    return card(HIVIS, INK, INK, "#8fa03a", "CAL FIRE and NASA satellites", f'<g transform="translate(320 285)">{ridges}{house}{both(moving, still)}</g>',
+                "Wildfire alerts for places you care about", "Firewatch", "See how it works")
+
+
+CARDS = {"tantalum": shield_card, "room": steps_card, "novachannel": cipher_card, "firewatch": fire_card,
+         "mirror": mirror_card, "cat": cat_card, "capstone": film_card, "playground": play_card}
+
+
+def freeze(text):
+    text = re.sub(r'<path class="moving".*?</path>', "", text.replace(STILL, FROZEN))
+    return re.sub(r"<animate\w*[^>]*/>", "", text)
 
 
 def build():
     _, rows, projects = load()
-    images = {"card-capstone.svg": film_card(), "card-playground.svg": play_card(),
-              "card-mirror.svg": mirror_card(), "card-cat.svg": cat_card(),
-              "hero-phone.svg": hero_tall(THEMES["dark"], rows, projects), "stitch-phone.svg": race(THEMES["dark"], False)}
-    for name, theme in THEMES.items():
-        images[f"hero-{name}.svg"] = hero_wide(theme, rows, projects)
-        images[f"stitch-{name}.svg"] = race(theme, True)
-    moving = {"hero": images["hero-dark.svg"], "hero-phone": images["hero-phone.svg"],
-              "stitch": race(THEMES["dark"], True, still=True), "stitch-phone": race(THEMES["dark"], False, still=True),
-              **{f"card-{name}": images[f"card-{name}.svg"] for name in ("capstone", "playground", "mirror", "cat")}}
-    images |= {f"{name}-still.svg": text.replace(STILL, FROZEN) for name, text in moving.items()}
-    return images
+    images = {"hero": hero_wide(rows, projects), "hero-phone": hero_tall(rows, projects),
+              "stitch": race(True), "stitch-phone": race(False)}
+    images |= {f"card-{name}": make() for name, make in CARDS.items()}
+    calm = images | {"stitch": race(True, still=True), "stitch-phone": race(False, still=True)}
+    return ({f"{name}.svg": text for name, text in images.items()}
+            | {f"{name}-still.svg": freeze(text) for name, text in calm.items()})
 
 
 if __name__ == "__main__":

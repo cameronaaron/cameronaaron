@@ -1,7 +1,7 @@
 #!/usr/bin/env -S uv run --script
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["fonttools>=4.50", "uharfbuzz>=0.40"]
+# dependencies = ["fonttools>=4.50", "numpy>=2", "uharfbuzz>=0.40"]
 # ///
 """Fails when the README, the images and merged.json disagree. Run: uv run scripts/check.py"""
 
@@ -26,6 +26,7 @@ for name, text in images.items():
     path = build.ASSETS / name
     expect(path.exists() and path.read_text() == text, f"{name} is stale: run scripts/build.py")
     ET.fromstring(text)
+    expect(len(text) < 2_500_000, f"{name} is too heavy at {len(text) / 1e6:.1f} MB")
     expect("<script" not in text and "<image" not in text, f"{name} has something GitHub blocks")
     outside = [u for u in re.findall(r'(?:href="|url\()([^")]+)', text) if not u.startswith("#")]
     expect(not outside, f"{name} loads {outside}")
@@ -33,8 +34,10 @@ for name, text in images.items():
     missing = set(re.findall(r'href="#([^"]+)"|url\(#([^)]+)\)', text))
     expect(all((a or b) in ids for a, b in missing), f"{name} points at an id it does not define")
     if name.endswith("-still.svg"):
-        expect(build.FROZEN in text and "infinite}" not in text, f"{name} still moves")
+        expect(build.FROZEN in text and "infinite}" not in text and "<animate" not in text, f"{name} still moves")
     if name.startswith("hero"):
+        said = [line for line in build.LINES.values() if line.rstrip(".").replace("×", " times") not in readme]
+        expect(not said, f"the hero's alt text is missing {said}")
         beats = text.count('class="readout"')
         expect(beats == len(rows), f"{name} has {beats} beats for {len(rows)} pull requests")
 
