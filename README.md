@@ -31,7 +31,7 @@ I'm an EMT, a CNA and a software engineer in Los Angeles. I build privacy and se
     <source media="(prefers-reduced-motion: reduce)" srcset="assets/stitch-still.svg">
     <source media="(max-width: 600px)" srcset="assets/stitch-phone.svg">
     <source media="(prefers-color-scheme: dark)" srcset="assets/stitch-dark.svg">
-    <img src="assets/stitch-light.svg" width="100%" alt="Two bars racing in real time. STITCH took 31.97 seconds to read an 80,000-site reference panel before my pull request and 0.35 seconds after it, 92 times faster.">
+    <img src="assets/stitch-light.svg" width="100%" alt="Two bars compare reading times. STITCH took 31.97 seconds to read an 80,000-site reference panel before my pull request and 0.35 seconds after it, 92 times faster.">
   </picture>
 </a>
 

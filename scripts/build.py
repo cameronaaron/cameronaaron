@@ -260,13 +260,14 @@ def hero_tall(t, rows, projects):
 BEFORE, AFTER = 31.966, 0.347
 
 
-def race(t, wide):
+def race(t, wide, still=False):
     w, h = (1280, 420) if wide else (640, 560)
     pad, big, small = (56, 62, 23) if wide else (40, 48, 25)
     span = w - 2 * pad
     hold, loop = 1.0, 36.0
     at = lambda s: f"{(hold + s) / loop:.5f}"
     spin = f'dur="{n(loop)}s" repeatCount="indefinite"'
+    note = "The bars are drawn to scale." if still else "The bars run in real time."
     factor = f"{BEFORE / AFTER:.0f}×"
     length = SERIF.width(factor, big * 1.5, -.03)
 
@@ -283,7 +284,7 @@ def race(t, wide):
     body = [rect(0, 0, w, h, t["card"], 28)]
     if wide:
         body += [SERIF.draw("The same file, read twice.", pad, 96, big, t["text"], -.03),
-                 SANS.draw("STITCH reading an 80,000-site reference panel. The bars run in real time.", pad, 142, small, t["soft"]),
+                 SANS.draw(f"STITCH reading an 80,000-site reference panel. {note}", pad, 142, small, t["soft"]),
                  rect(w - pad - length - 40, 44, length + 40, 106, HIVIS, 14),
                  SERIF.draw(factor, w - pad - 20 - length, 126, big * 1.5, INK, -.03)]
         lanes = (218, 324)
@@ -292,7 +293,7 @@ def race(t, wide):
                  rect(w - pad - length - 28, 48, length + 28, 88, HIVIS, 12),
                  SERIF.draw(factor, w - pad - 14 - length, 116, big * 1.5, INK, -.03),
                  SANS.draw("STITCH reading an 80,000-site reference", pad, 188, small, t["soft"]),
-                 SANS.draw("panel. The bars run in real time.", pad, 222, small, t["soft"])]
+                 SANS.draw(f"panel. {note}", pad, 222, small, t["soft"])]
         lanes = (320, 450)
     body += [lane(lanes[0], "Before my pull request", BEFORE, t["slow"], 44), lane(lanes[1], "After", AFTER, t["fast"], 44)]
     return svg(w, h, "STITCH before and after", "".join(body))
@@ -347,8 +348,10 @@ def build():
     for name, theme in THEMES.items():
         images[f"hero-{name}.svg"] = hero_wide(theme, rows, projects)
         images[f"stitch-{name}.svg"] = race(theme, True)
-    for name in ("hero-dark", "hero-phone", "stitch-dark", "stitch-phone", "card-capstone", "card-playground"):
-        images[f"{name.removesuffix('-dark')}-still.svg"] = images[f"{name}.svg"].replace(STILL, FROZEN)
+    moving = {"hero": images["hero-dark.svg"], "hero-phone": images["hero-phone.svg"],
+              "stitch": race(THEMES["dark"], True, still=True), "stitch-phone": race(THEMES["dark"], False, still=True),
+              "card-capstone": images["card-capstone.svg"], "card-playground": images["card-playground.svg"]}
+    images |= {f"{name}-still.svg": text.replace(STILL, FROZEN) for name, text in moving.items()}
     return images
 
 
